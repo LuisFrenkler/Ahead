@@ -335,6 +335,10 @@ class _SignInScreenState extends State<SignInScreen> {
           ? tr('Melde dich mit deiner E-Mail an.')
           : tr('Der Authenticator-Code schützt nur die Anmeldung. Umsätze bleiben auf dem Gerät.'),
       children: [
+        if (_challenge == null) ...[
+          _publicDemoCard(),
+          const SizedBox(height: 20),
+        ],
         if (_challenge == null)
           AutofillGroup(
             child: Column(children: [
@@ -400,6 +404,48 @@ class _SignInScreenState extends State<SignInScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  // credentials are public on purpose: the live site has no backend
+  Widget _publicDemoCard() {
+    final label = TextStyle(fontSize: 12, color: AppColors.textDim, fontWeight: FontWeight.w600);
+    final value = TextStyle(fontSize: 16, color: AppColors.text, fontWeight: FontWeight.w700, letterSpacing: -0.2);
+    return Container(
+      key: const Key('public-demo-card'),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceAlt,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(tr('Öffentliches Testkonto'),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.text)),
+        const SizedBox(height: 4),
+        Text(tr('Funktioniert ohne Server. Du siehst Beispieldaten.'),
+            style: TextStyle(fontSize: 13, height: 1.35, color: AppColors.textDim)),
+        const SizedBox(height: 12),
+        Text(tr('E-Mail'), style: label),
+        const SizedBox(height: 2),
+        SelectableText(AccountService.publicDemoEmail, style: value),
+        const SizedBox(height: 8),
+        Text(tr('Passwort'), style: label),
+        const SizedBox(height: 2),
+        SelectableText(AccountService.publicDemoPassword, style: value),
+        const SizedBox(height: 14),
+        FilledButton(
+          key: const Key('public-demo-signin'),
+          onPressed: _busy
+              ? null
+              : () {
+                  _email.text = AccountService.publicDemoEmail;
+                  _password.text = AccountService.publicDemoPassword;
+                  _submit();
+                },
+          child: Text(tr('Mit Testkonto anmelden')),
+        ),
+      ]),
     );
   }
 }

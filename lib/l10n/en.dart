@@ -1454,6 +1454,9 @@ const en = <String, String>{
   'Ich habe schon ein Konto': 'I already have an account',
   'Sicherung gerade nicht geladen. Schreib noch nichts. Tipp auf den roten Hinweis zum erneuten Versuch.':
       'The backup did not load just now. Do not type anything yet. Tap the red notice to try again.',
+  'Öffentliches Testkonto': 'Public test account',
+  'Funktioniert ohne Server. Du siehst Beispieldaten.': 'Works without a server. You will see sample data.',
+  'Mit Testkonto anmelden': 'Sign in with the test account',
   'Willkommen zurück': 'Welcome back',
   'Code eingeben': 'Enter code',
   'Melde dich mit deiner E-Mail an.': 'Sign in with your email.',

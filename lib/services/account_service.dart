@@ -72,6 +72,17 @@ class AccountService {
       _token = null;
     }
     final cached = _box.get('account') as Map?;
+    // the public test account lives only on this device; ignore a leftover server token
+    if (isPublicDemo && cached != null) {
+      if (_token != null) {
+        _token = null;
+        try {
+          await SecureStore.delete(_tokenKey);
+        } catch (_) {}
+      }
+      current.value = Account.fromJson(cached);
+      return;
+    }
     if (_token != null && cached != null) {
       final account = Account.fromJson(cached);
       // empty or wrong owner → wipe before claim (never adopt leftovers)
@@ -96,6 +107,7 @@ class AccountService {
       _token = null;
     }
     await _box.delete('account');
+    await _clearPublicDemo();
     current.value = null;
     DemoData.guestSessionActive = false;
     await AccountIsolation.wipeLocalFinance();
@@ -134,12 +146,48 @@ class AccountService {
   // sign-in make a local account with example numbers
   static const demoMode = bool.fromEnvironment('DEMO_MODE');
 
+  // Public page (GitHub Pages) has no backend. These credentials sign in on
+  // this device only and load sample numbers. They are shown on the sign-in
+  // screen on purpose.
+  static const publicDemoEmail = 'demo@ahead.app';
+  static const publicDemoPassword = 'ahead-demo';
+  static const _publicDemoId = 'public-demo';
+
+  static bool isPublicDemoLogin(String email, String password) =>
+      email.trim().toLowerCase() == publicDemoEmail && password == publicDemoPassword;
+
+  static bool get isPublicDemo => Hive.isBoxOpen('settings') && _box.get('publicDemo') == true;
+
+  static Future<void> _clearPublicDemo() async {
+    if (Hive.isBoxOpen('settings')) await _box.delete('publicDemo');
+  }
+
   static Future<Account> _demoSignIn(String name, String email) async {
+    await _clearPublicDemo();
     await AccountIsolation.wipeLocalFinance();
     final clean = name.trim();
     final account = Account('demo', email.trim().isEmpty ? 'demo@ahead.app' : email.trim(),
         clean.isEmpty ? (email.contains('@') ? email.split('@').first : 'Du') : clean);
     await _box.put('account', account.toJson());
+    await AccountIsolation.claimLocalFor(account.id);
+    await DemoData.load();
+    current.value = account;
+    return account;
+  }
+
+  // local session: no server token, so vault and Plus never call localhost
+  static Future<Account> _publicDemoSignIn() async {
+    await CloudSync.forget();
+    DemoData.guestSessionActive = false;
+    await AccountIsolation.wipeLocalFinance();
+    _token = null;
+    try {
+      await SecureStore.delete(_tokenKey);
+    } catch (_) {}
+    const account = Account(_publicDemoId, publicDemoEmail, 'Demo');
+    await _box.put('account', account.toJson());
+    await _box.put('publicDemo', true);
+    await Settings.setGuest(false);
     await AccountIsolation.claimLocalFor(account.id);
     await DemoData.load();
     current.value = account;
@@ -156,9 +204,11 @@ class AccountService {
     return account;
   }
 
-  static Future<Account> login({required String email, required String password}) => demoMode
-      ? _demoSignIn('', email)
-      : _signIn('/auth/login', {'email': email, 'password': password});
+  static Future<Account> login({required String email, required String password}) {
+    if (demoMode) return _demoSignIn('', email);
+    if (isPublicDemoLogin(email, password)) return _publicDemoSignIn();
+    return _signIn('/auth/login', {'email': email, 'password': password});
+  }
 
   static Future<Account> loginTotp({required String challenge, required String code}) => _signIn('/auth/login/totp', {
         'challenge': challenge,
@@ -217,6 +267,7 @@ class AccountService {
     await SecureStore.write(_tokenKey, _token!);
     await _box.put('account', account.toJson());
     await Settings.setGuest(false); // clear legacy guest flag if present
+    await _clearPublicDemo();
     await AccountIsolation.claimLocalFor(account.id);
     current.value = account;
     return account;
@@ -392,6 +443,7 @@ class AccountService {
       await SecureStore.delete(_tokenKey);
     } catch (_) {}
     await _box.delete('account');
+    await _clearPublicDemo();
     current.value = null;
   }
 }

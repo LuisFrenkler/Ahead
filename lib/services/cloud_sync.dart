@@ -93,6 +93,8 @@ class CloudSync {
 
   // login / vault-banner retry: fresh session, unlock, then pull or seed vault
   static Future<void> loadAccountData(String password) async {
+    // public test login never has a cloud vault; keep the sample numbers
+    if (AccountService.isPublicDemo) return;
     final account = AccountService.current.value;
     if (account == null) throw 'Nicht angemeldet.';
     await AccountService.refreshSession(password);
@@ -137,7 +139,7 @@ class CloudSync {
 
   // on app start with a saved session
   static Future<void> start() async {
-    if (AccountService.token == null) return;
+    if (AccountService.token == null || AccountService.isPublicDemo) return;
     final epoch = AccountIsolation.epoch;
     final uid = AccountService.current.value?.id;
     final generation = _generation;
