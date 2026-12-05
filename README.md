@@ -112,4 +112,4 @@ Inter font: SIL Open Font License (`assets/fonts/Inter-OFL.txt`).
 
 **Luis Frenkler** — built Ahead end to end: Flutter client, Dart backend, vault, bank sync, Buddy agent, portfolio, and soft-launch path.
 
-[github.com/LuisFrenkler/budget-buddy](https://github.com/LuisFrenkler/budget-buddy)
+[github.com/LuisFrenkler/ahead](https://github.com/LuisFrenkler/ahead)

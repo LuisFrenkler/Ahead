@@ -21,7 +21,7 @@ ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw --force enable
 # Dart SDK: https://dart.dev/get-dart (apt-Repo)
 apt-get install apt-transport-https
 # … Dart installieren, dann:
-git clone https://github.com/LuisFrenkler/budget-buddy.git /opt/budgetbuddy
+git clone https://github.com/LuisFrenkler/ahead.git /opt/budgetbuddy
 cd /opt/budgetbuddy/backend
 dart pub get
 ```

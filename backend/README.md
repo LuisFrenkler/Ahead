@@ -1,4 +1,4 @@
-# BudgetBuddy Backend (bank, depot and payments)
+# Ahead Backend (bank, depot and payments)
 
 This is a small local server. It lets the app link a real **bank account** through
 [Enable Banking](https://enablebanking.com) (PSD2, 2,500+ European banks) and a
@@ -109,7 +109,7 @@ depots. [Parqet](https://parqet.com) syncs them (Autosync) and lets other apps
 read the result with the user's consent through
 [Parqet Connect](https://developer.parqet.com): OAuth 2.0 with PKCE, scope
 `portfolio:read`. The user links their broker with Parqet once, then allows
-BudgetBuddy to read it. BudgetBuddy never sees the broker login.
+Ahead to read it. Ahead never sees the broker login.
 
 ```
 [ Trade Republic ] --Autosync--> [ Parqet ] --OAuth, read only--> [ this server ] --> [ App ]
@@ -148,7 +148,7 @@ Without `STRIPE_SECRET_KEY` the server runs a **demo checkout** that never
 charges anything.
 
 1. Create a Stripe account (business details, bank account for payouts).
-2. Create one product "BudgetBuddy Plus" with two recurring prices:
+2. Create one product "Ahead Plus" with two recurring prices:
    4,99 € monthly and 39,99 € yearly. Note both price ids (`price_...`).
 3. In *Settings → Payment methods*, switch on what you want to offer: cards,
    PayPal, SEPA Direct Debit, Apple Pay, Google Pay, Klarna.
@@ -188,7 +188,7 @@ restore or renewal the app sends the store's id for it to `/plus/store`
 (Apple: the transaction id, Google: the purchase token). The server asks Apple
 or Google itself with its own credentials (`lib/store_billing.dart`) and only
 that answer unlocks Plus. It checks that the purchase belongs to this app and
-to one of the two products, keeps a subscription on one BudgetBuddy account
+to one of the two products, keeps a subscription on one Ahead account
 only, and re-reads it with the store when the app asks and the copy is older
 than 30 minutes (renewals, cancellations, refunds). A purchase is finished
 with the store only after the server has seen it, so one that could not be
@@ -219,7 +219,7 @@ price once it has loaded. Other ids: set `PLUS_PRODUCT_MONTHLY` /
 1. Sign the *Paid Applications Agreement* and add tax and bank details
    (*Business*). Without it no product loads, not even in the sandbox.
 2. *Your app → Monetization → Subscriptions*: create a subscription group
-   "BudgetBuddy Plus" with the two products above, each with prices for all
+   "Ahead Plus" with the two products above, each with prices for all
    countries, a localized name and description, and an *introductory offer*:
    free, 1 week, new subscribers.
 3. *Users and Access → Integrations → In-App Purchase*: generate a key. Download
