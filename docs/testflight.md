@@ -40,7 +40,7 @@ erstmal dezent — kein EB-Commercial nötig.
 3. Plattform iOS, Name **BudgetBuddy**, Bundle-ID **com.luisfrenkler.budgetBuddy**  
 4. SKU z. B. `budgetbuddy1`, Sprache Deutsch  
 5. Unter **App-Datenschutz** die Privacy-URL eintragen:
-   `https://luisfrenkler.github.io/budget-buddy-legal/datenschutz.html`
+   `https://luisfrenkler.github.io/ahead-legal/datenschutz.html`
    (Impressum: `…/impressum.html`)  
 6. Unter **Preise** erstmal kostenlos (Abo später über IAP)
 
